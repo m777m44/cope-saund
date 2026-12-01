@@ -41,7 +41,7 @@ class CloneClient(private val context: Context) {
         instruct: String? = null
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
-            val body = MultipartBody.Builder()
+            val builder = MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("text", text)
                 .addFormDataPart("language", language)
@@ -51,9 +51,9 @@ class CloneClient(private val context: Context) {
                     "ref", ref.name, ref.asRequestBody("audio/wav".toMediaType())
                 )
             if (!instruct.isNullOrBlank()) {
-                body.addFormDataPart("instruct", instruct.trim())
+                builder.addFormDataPart("instruct", instruct.trim())
             }
-                .build()
+            val body = builder.build()
             val req = Request.Builder().url("$serverUrl/clone").post(body).build()
             client.newCall(req).execute().use { resp ->
                 check(resp.isSuccessful) { "HTTP ${resp.code}" }
